@@ -4,9 +4,6 @@ import { useState, useEffect, useRef } from 'react';
 import styles from './Header.module.css';
 import { SearchSuggest } from './SearchSuggest';
 
-interface Brand { id: string; name: string; slug: string; logo?: string | null; }
-interface Props { brands: Brand[]; siteName: string; }
-
 const priceRanges = [
   { label: '10,000 - 20,000', slug: '10k-20k' },
   { label: '20,000 - 30,000', slug: '20k-30k' },
@@ -18,7 +15,7 @@ const priceRanges = [
   { label: '2,00,000 - 5,00,000', slug: '200k-500k' },
 ];
 
-export function Header({ brands, siteName }: Props) {
+export function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [shopOpen, setShopOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);

@@ -4,6 +4,12 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { generateSlug } from '@/lib/utils';
 
+type MobileImageInput = {
+  url: string;
+  publicId?: string | null;
+  alt?: string | null;
+};
+
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
   const brand = searchParams.get('brand');
@@ -90,7 +96,7 @@ export async function POST(req: NextRequest) {
   // Add images
   if (body.images && body.images.length > 0) {
     await prisma.mobileImage.createMany({
-      data: body.images.map((img: any, i: number) => ({
+      data: body.images.map((img: MobileImageInput, i: number) => ({
         mobileId: mobile.id,
         url: img.url,
         publicId: img.publicId,

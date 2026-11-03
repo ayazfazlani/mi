@@ -1,3 +1,5 @@
+import { Prisma } from '@prisma/client';
+
 export const PRICE_RANGES = [
   { label: 'Under 20,000', min: 0, max: 20000 },
   { label: '20,000 – 30,000', min: 20000, max: 30000 },
@@ -59,7 +61,7 @@ export type ShopFilterValues = {
 };
 
 export function buildMobileWhere(filters: ShopFilterValues, brandId?: string) {
-  const where: any = {};
+  const where: Prisma.MobileWhereInput = {};
 
   if (brandId) where.brandId = brandId;
   else if (filters.brand) where.brand = { slug: filters.brand };

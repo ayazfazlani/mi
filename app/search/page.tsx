@@ -6,12 +6,35 @@ import { RemoteImage } from '@/components/ui/RemoteImage';
 import { useSearchParams } from 'next/navigation';
 import { formatPKR } from '@/lib/utils';
 
+type SearchResults = {
+  mobiles: {
+    id: string;
+    name: string;
+    slug: string;
+    price: number;
+    brand: { name: string; slug: string };
+    images: { url: string | null }[];
+  }[];
+  brands: {
+    id: string;
+    name: string;
+    slug: string;
+    logo: string | null;
+  }[];
+  posts: {
+    id: string;
+    title: string;
+    slug: string;
+    excerpt: string | null;
+  }[];
+};
+
 export default function SearchPage() {
   const searchParams = useSearchParams();
   const initialQ = searchParams.get('q') || '';
 
   const [query, setQuery] = useState(initialQ);
-  const [results, setResults] = useState<{ mobiles: any[]; brands: any[]; posts: any[] }>({
+  const [results, setResults] = useState<SearchResults>({
     mobiles: [],
     brands: [],
     posts: [],
@@ -100,11 +123,11 @@ export default function SearchPage() {
             📱 Phones ({results.mobiles.length})
           </h2>
           <div className="phones-grid">
-            {results.mobiles.map((m: any) => (
+            {results.mobiles.map((m) => (
               <Link key={m.id} href={`/mobile/${m.slug}`} style={{ textDecoration: 'none' }}>
                 <div className="phone-card card">
                   <div className="phone-card__img-wrap">
-                    {m.images?.[0] ? (
+                    {m.images?.[0]?.url ? (
                       <Image
                         src={m.images[0].url}
                         alt={m.name}
@@ -135,7 +158,7 @@ export default function SearchPage() {
             🏷️ Brands ({results.brands.length})
           </h2>
           <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
-            {results.brands.map((b: any) => (
+            {results.brands.map((b) => (
               <Link key={b.id} href={`/brand/${b.slug}`} className="brand-pill">
                 {b.logo ? (
                   <RemoteImage src={b.logo} alt={b.name} width={32} height={32} style={{ objectFit: 'contain' }} />
@@ -170,7 +193,7 @@ export default function SearchPage() {
             📝 Articles ({results.posts.length})
           </h2>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 16 }}>
-            {results.posts.map((p: any) => (
+            {results.posts.map((p) => (
               <Link key={p.id} href={`/blog/${p.slug}`} style={{ textDecoration: 'none' }}>
                 <div className="card" style={{ padding: 20 }}>
                   <h3 style={{ fontWeight: 700, fontSize: '0.95rem', marginBottom: 8 }}>{p.title}</h3>

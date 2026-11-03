@@ -1,6 +1,5 @@
 'use client';
 import { useState } from 'react';
-import { Metadata } from 'next';
 
 export default function ContactPage() {
   const [form, setForm] = useState({ name: '', email: '', phone: '', subject: '', message: '' });

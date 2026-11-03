@@ -4,8 +4,19 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { formatPKR } from '@/lib/utils';
 
+type MobileListItem = {
+  id: string;
+  name: string;
+  slug: string;
+  price: number;
+  inStock: boolean;
+  featured: boolean;
+  brand: { name: string };
+  images: { url: string }[];
+};
+
 export default function AdminMobilesPage() {
-  const [mobiles, setMobiles] = useState<any[]>([]);
+  const [mobiles, setMobiles] = useState<MobileListItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [deleting, setDeleting] = useState<string | null>(null);
@@ -93,7 +104,7 @@ export default function AdminMobilesPage() {
                   <Link href="/admin/mobiles/new" style={{ color: 'var(--primary)' }}>Add one now</Link>
                 </td>
               </tr>
-            ) : mobiles.map((m: any) => (
+            ) : mobiles.map((m) => (
               <tr
                 key={m.id}
                 style={{ borderBottom: '1px solid var(--border)', transition: 'background 0.15s' }}

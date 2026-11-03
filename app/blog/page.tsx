@@ -1,4 +1,5 @@
 import { Metadata } from 'next';
+import type { BlogPost } from '@prisma/client';
 import Link from 'next/link';
 import Image from 'next/image';
 import { prisma } from '@/lib/prisma';
@@ -22,7 +23,7 @@ export default async function BlogPage({
   const page = parseInt(searchParams.page || '1');
   const limit = 9;
 
-  let posts: any[] = [];
+  let posts: BlogPost[] = [];
   let total = 0;
   try {
     const result = await Promise.all([
@@ -40,7 +41,7 @@ export default async function BlogPage({
 
 
   const pages = Math.ceil(total / limit);
-  const [featured, ...rest] = posts as any[];
+  const [featured, ...rest] = posts;
 
   return (
     <div className="container" style={{ padding: '40px 16px' }}>
@@ -158,7 +159,7 @@ export default async function BlogPage({
                 marginBottom: 40,
               }}
             >
-              {rest.map((post: any) => (
+              {rest.map((post) => (
                 <Link key={post.id} href={`/blog/${post.slug}`} style={{ textDecoration: 'none' }}>
                   <div
                     className="card"

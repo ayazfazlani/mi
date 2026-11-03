@@ -3,6 +3,7 @@ import { useState, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { generateSlug } from '@/lib/utils';
+import { Prisma } from '@prisma/client';
 
 interface MobileImage {
   url: string;
@@ -12,9 +13,54 @@ interface MobileImage {
 
 interface MobileFormProps {
   brands: { id: string; name: string }[];
-  initialData?: any;
+  initialData?: Prisma.MobileGetPayload<{ include: { images: true } }>;
   isEdit?: boolean;
 }
+
+type MobileFormState = {
+  name: string;
+  slug: string;
+  brandId: string;
+  price: string | number;
+  oldPrice: string | number;
+  description: string;
+  inStock: boolean;
+  featured: boolean;
+  isNew: boolean;
+  mainCamera: string;
+  selfieCamera: string;
+  ram: string;
+  storage: string;
+  display: string;
+  refreshRate: string;
+  battery: string;
+  charging: string;
+  chipset: string;
+  os: string;
+  gaming: string;
+  metaTitle: string;
+  metaDesc: string;
+};
+
+const booleanFields = [
+  { field: 'inStock', label: 'In Stock' },
+  { field: 'featured', label: 'Featured' },
+  { field: 'isNew', label: 'Mark as New' },
+] as const;
+
+const quickSpecFields = [
+  { field: 'mainCamera', label: 'Main Camera', placeholder: '50MP OIS f/1.8' },
+  { field: 'selfieCamera', label: 'Selfie Camera', placeholder: '12MP' },
+  { field: 'ram', label: 'RAM', placeholder: '8GB' },
+  { field: 'storage', label: 'Storage', placeholder: '128GB' },
+  { field: 'display', label: 'Display', placeholder: '6.7" AMOLED' },
+  { field: 'refreshRate', label: 'Refresh Rate', placeholder: '120Hz' },
+  { field: 'battery', label: 'Battery', placeholder: '5000mAh' },
+  { field: 'charging', label: 'Charging', placeholder: '67W Fast Charge' },
+  { field: 'chipset', label: 'Chipset', placeholder: 'Snapdragon 8 Gen 3' },
+  { field: 'os', label: 'OS', placeholder: 'Android 14' },
+  { field: 'gaming', label: 'Gaming / GPU', placeholder: 'Adreno 750' },
+] as const;
 
 export default function MobileForm({ brands, initialData, isEdit }: MobileFormProps) {
   const router = useRouter();
@@ -23,7 +69,7 @@ export default function MobileForm({ brands, initialData, isEdit }: MobileFormPr
   const [uploadingImg, setUploadingImg] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
-  const [form, setForm] = useState({
+  const [form, setForm] = useState<MobileFormState>({
     name: initialData?.name || '',
     slug: initialData?.slug || '',
     brandId: initialData?.brandId || '',
@@ -66,14 +112,14 @@ export default function MobileForm({ brands, initialData, isEdit }: MobileFormPr
     const raw = initialData?.fullSpecs;
     const out: Record<string, { key: string; value: string }[]> = {};
     defaultSections.forEach((s) => { out[s] = []; });
-    if (!raw || typeof raw !== 'object') return out;
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
 
-    const entries = Object.entries(raw as Record<string, unknown>);
+    const entries = Object.entries(raw);
     const nested = entries.some(([, v]) => v && typeof v === 'object' && !Array.isArray(v));
     if (nested) {
       entries.forEach(([section, value]) => {
         if (value && typeof value === 'object' && !Array.isArray(value)) {
-          out[section] = Object.entries(value as Record<string, string>).map(([k, v]) => ({
+          out[section] = Object.entries(value).map(([k, v]) => ({
             key: k,
             value: String(v ?? ''),
           }));
@@ -91,7 +137,7 @@ export default function MobileForm({ brands, initialData, isEdit }: MobileFormPr
   const [specSections, setSpecSections] = useState(initSections);
   const [customSection, setCustomSection] = useState('');
 
-  const set = (field: string, value: any) =>
+  const set = <K extends keyof MobileFormState>(field: K, value: MobileFormState[K]) =>
     setForm((prev) => ({ ...prev, [field]: value }));
 
   const handleNameChange = (name: string) => {
@@ -262,15 +308,11 @@ export default function MobileForm({ brands, initialData, isEdit }: MobileFormPr
           <textarea value={form.description} onChange={(e) => set('description', e.target.value)} style={{ ...inputStyle, minHeight: 100, resize: 'vertical' }} placeholder="Phone overview..." id="mobile-description" />
         </div>
         <div style={{ display: 'flex', gap: 24, marginTop: 16, flexWrap: 'wrap' }}>
-          {[
-            { field: 'inStock', label: 'In Stock' },
-            { field: 'featured', label: 'Featured' },
-            { field: 'isNew', label: 'Mark as New' },
-          ].map(({ field, label }) => (
+          {booleanFields.map(({ field, label }) => (
             <label key={field} style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer', fontWeight: 600, fontSize: '0.88rem' }}>
               <input
                 type="checkbox"
-                checked={(form as any)[field]}
+                checked={form[field]}
                 onChange={(e) => set(field, e.target.checked)}
                 style={{ width: 16, height: 16 }}
                 id={`mobile-${field}`}
@@ -333,23 +375,11 @@ export default function MobileForm({ brands, initialData, isEdit }: MobileFormPr
       <div style={sectionStyle}>
         <h3 style={{ fontWeight: 700, marginBottom: 20 }}>Key Specs (shown on card & detail)</h3>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 14 }}>
-          {[
-            { field: 'mainCamera', label: 'Main Camera', placeholder: '50MP OIS f/1.8' },
-            { field: 'selfieCamera', label: 'Selfie Camera', placeholder: '12MP' },
-            { field: 'ram', label: 'RAM', placeholder: '8GB' },
-            { field: 'storage', label: 'Storage', placeholder: '128GB' },
-            { field: 'display', label: 'Display', placeholder: '6.7" AMOLED' },
-            { field: 'refreshRate', label: 'Refresh Rate', placeholder: '120Hz' },
-            { field: 'battery', label: 'Battery', placeholder: '5000mAh' },
-            { field: 'charging', label: 'Charging', placeholder: '67W Fast Charge' },
-            { field: 'chipset', label: 'Chipset', placeholder: 'Snapdragon 8 Gen 3' },
-            { field: 'os', label: 'OS', placeholder: 'Android 14' },
-            { field: 'gaming', label: 'Gaming / GPU', placeholder: 'Adreno 750' },
-          ].map(({ field, label, placeholder }) => (
+          {quickSpecFields.map(({ field, label, placeholder }) => (
             <div key={field}>
               <label style={labelStyle}>{label}</label>
               <input
-                value={(form as any)[field]}
+                value={form[field]}
                 onChange={(e) => set(field, e.target.value)}
                 style={inputStyle}
                 placeholder={placeholder}

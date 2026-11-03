@@ -38,7 +38,10 @@ export default function AdminBrandsPage() {
 
   useEffect(() => { fetchBrands(); }, []);
 
-  const set = (field: string, value: any) => setForm((prev) => ({ ...prev, [field]: value }));
+  const set = <K extends keyof typeof emptyForm>(
+    field: K,
+    value: (typeof emptyForm)[K]
+  ) => setForm((prev) => ({ ...prev, [field]: value }));
 
   const handleEdit = (brand: Brand) => {
     setEditing(brand.id);

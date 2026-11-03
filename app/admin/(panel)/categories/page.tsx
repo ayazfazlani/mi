@@ -36,7 +36,10 @@ export default function AdminCategoriesPage() {
   };
   useEffect(() => { fetch_(); }, []);
 
-  const set = (k: string, v: any) => setForm((p) => ({ ...p, [k]: v }));
+  const set = <K extends keyof typeof emptyForm>(
+    k: K,
+    v: (typeof emptyForm)[K]
+  ) => setForm((p) => ({ ...p, [k]: v }));
 
   const handleEdit = (c: Category) => {
     setEditing(c.id);

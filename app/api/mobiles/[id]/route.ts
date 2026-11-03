@@ -4,6 +4,12 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { generateSlug } from '@/lib/utils';
 
+type MobileImageInput = {
+  url: string;
+  publicId?: string | null;
+  alt?: string | null;
+};
+
 export async function GET(_req: NextRequest, { params }: { params: { id: string } }) {
   const mobile = await prisma.mobile.findUnique({
     where: { id: params.id },
@@ -66,7 +72,7 @@ export async function PUT(req: NextRequest, { params }: { params: { id: string }
     await prisma.mobileImage.deleteMany({ where: { mobileId: params.id } });
     if (body.images.length > 0) {
       await prisma.mobileImage.createMany({
-        data: body.images.map((img: any, i: number) => ({
+        data: body.images.map((img: MobileImageInput, i: number) => ({
           mobileId: params.id,
           url: img.url,
           publicId: img.publicId,

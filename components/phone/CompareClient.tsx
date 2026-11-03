@@ -26,11 +26,29 @@ interface Phone {
   gaming?: string | null;
   brand: { name: string; slug: string };
   images: { url: string }[];
-  fullSpecs?: Record<string, any> | null;
+  fullSpecs?: Record<string, unknown> | null;
 }
 
-const SPEC_ROWS = [
-  { key: 'price', label: 'Price', format: (v: any) => formatPKR(v) },
+type ComparableField =
+  | 'price'
+  | 'ram'
+  | 'storage'
+  | 'mainCamera'
+  | 'selfieCamera'
+  | 'display'
+  | 'refreshRate'
+  | 'battery'
+  | 'charging'
+  | 'chipset'
+  | 'gaming'
+  | 'os';
+
+const SPEC_ROWS: {
+  key: ComparableField;
+  label: string;
+  format?: (value: number | string) => string;
+}[] = [
+  { key: 'price', label: 'Price', format: (value) => formatPKR(Number(value)) },
   { key: 'ram', label: 'RAM' },
   { key: 'storage', label: 'Storage' },
   { key: 'mainCamera', label: 'Main Camera' },
@@ -44,14 +62,18 @@ const SPEC_ROWS = [
   { key: 'os', label: 'OS' },
 ];
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
 function collectExtraRows(phones: Phone[]) {
   const keys = new Map<string, string>();
   phones.forEach((p) => {
     const specs = p.fullSpecs;
-    if (!specs || typeof specs !== 'object') return;
+    if (!specs) return;
     Object.entries(specs).forEach(([section, value]) => {
-      if (value && typeof value === 'object' && !Array.isArray(value)) {
-        Object.entries(value as Record<string, unknown>).forEach(([k]) => {
+      if (isRecord(value)) {
+        Object.entries(value).forEach(([k]) => {
           keys.set(`${section}:::${k}`, `${section} · ${k}`);
         });
       } else {
@@ -246,7 +268,7 @@ export function CompareClient({
                     <tr key={row.key}>
                       <td>{row.label}</td>
                       {comparePhones.map((p) => {
-                        const val = (p as any)[row.key];
+                        const val = p[row.key];
                         return (
                           <td key={p.id} className={val ? '' : 'is-empty'}>
                             {val ? (row.format ? row.format(val) : val) : '—'}
@@ -266,14 +288,13 @@ export function CompareClient({
                       <tr key={key}>
                         <td>{label}</td>
                         {comparePhones.map((p) => {
-                          let val: any = '—';
-                          const specs = p.fullSpecs;
-                          if (specs) {
-                            if (section === 'other') val = specs[field] ?? '—';
-                            else if (specs[section] && typeof specs[section] === 'object') {
-                              val = (specs[section] as any)[field] ?? '—';
-                            }
-                          }
+                          const sectionValue = p.fullSpecs?.[section];
+                          const val =
+                            section === 'other'
+                              ? p.fullSpecs?.[field] ?? '—'
+                              : isRecord(sectionValue)
+                                ? sectionValue[field] ?? '—'
+                                : '—';
                           return (
                             <td key={p.id} className={val === '—' ? 'is-empty' : ''}>
                               {String(val)}
@@ -297,7 +318,7 @@ export function CompareClient({
                     style={{ gridTemplateColumns: `repeat(${comparePhones.length}, minmax(0, 1fr))` }}
                   >
                     {comparePhones.map((p) => {
-                      const val = (p as any)[row.key];
+                      const val = p[row.key];
                       return (
                         <div key={p.id} className="compare-mobile-value">
                           <span className="compare-mobile-label">{p.brand.name}</span>
@@ -322,14 +343,13 @@ export function CompareClient({
                       style={{ gridTemplateColumns: `repeat(${comparePhones.length}, minmax(0, 1fr))` }}
                     >
                       {comparePhones.map((p) => {
-                        let val: any = '—';
-                        const specs = p.fullSpecs;
-                        if (specs) {
-                          if (section === 'other') val = specs[field] ?? '—';
-                          else if (specs[section] && typeof specs[section] === 'object') {
-                            val = (specs[section] as any)[field] ?? '—';
-                          }
-                        }
+                        const sectionValue = p.fullSpecs?.[section];
+                        const val =
+                          section === 'other'
+                            ? p.fullSpecs?.[field] ?? '—'
+                            : isRecord(sectionValue)
+                              ? sectionValue[field] ?? '—'
+                              : '—';
                         return (
                           <div key={p.id} className="compare-mobile-value">
                             <span className="compare-mobile-label">{p.brand.name}</span>
@@ -362,7 +382,6 @@ export function CompareClient({
           </div>
         )}
       </div>
-      )}
     </div>
   );
 }

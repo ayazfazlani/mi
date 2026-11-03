@@ -7,6 +7,7 @@ import { WhatsAppButton } from '@/components/ui/WhatsAppButton';
 import { Toaster } from 'react-hot-toast';
 import { Providers } from './providers';
 import { prisma } from '@/lib/prisma';
+import type { Brand } from '@prisma/client';
 
 export async function generateMetadata(): Promise<Metadata> {
   let siteName = 'MobiStore Pakistan';
@@ -37,7 +38,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  let brands: any[] = [];
+  let brands: Brand[] = [];
   let siteName = 'MobiStore';
   try {
     brands = await prisma.brand.findMany({ orderBy: { sortOrder: 'asc' }, take: 12 });
@@ -50,7 +51,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body>
         <Providers>
           <StoreChrome
-            header={<Header brands={brands} siteName={siteName} />}
+            header={<Header />}
             footer={<Footer siteName={siteName} />}
             whatsapp={<WhatsAppButton />}
           >

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { formatPKR } from '@/lib/utils';
 
 export type SearchableMobile = {
@@ -30,6 +30,7 @@ export function CompareSearch({
   const [q, setQ] = useState('');
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
+  const listboxId = useId();
   const wrapRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -96,6 +97,8 @@ export function CompareSearch({
               setOpen(false);
             }
           }}
+          role="combobox"
+          aria-controls={listboxId}
           aria-expanded={open}
           aria-autocomplete="list"
         />
@@ -115,7 +118,7 @@ export function CompareSearch({
       </div>
 
       {open && (
-        <div className="compare-search__panel" role="listbox">
+        <div id={listboxId} className="compare-search__panel" role="listbox">
           {results.length === 0 ? (
             <p className="compare-search__empty">
               {q.trim() ? `No phones match “${q.trim()}”` : 'No more phones available'}

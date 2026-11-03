@@ -1,7 +1,11 @@
 'use client';
 import { signOut } from 'next-auth/react';
 
-interface Props { user?: any; }
+interface Props {
+  user?: {
+    email?: string | null;
+  };
+}
 
 export function AdminTopbar({ user }: Props) {
   return (

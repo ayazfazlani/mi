@@ -4,9 +4,27 @@ import { RemoteImage } from '@/components/ui/RemoteImage';
 import { prisma } from '@/lib/prisma';
 import { PhoneCard } from '@/components/phone/PhoneCard';
 import { BrandStrip } from '@/components/brand/BrandStrip';
-import { formatPKR } from '@/lib/utils';
+import { Prisma } from '@prisma/client';
 
 export const revalidate = 3600;
+
+const homepageMobileInclude = {
+  brand: { select: { name: true, slug: true } },
+  images: { orderBy: { sortOrder: 'asc' }, take: 1 },
+  priceHistory: { orderBy: { date: 'desc' }, take: 2 },
+} satisfies Prisma.MobileInclude;
+
+const categoryMobileInclude = {
+  brand: { select: { name: true, slug: true } },
+  images: { orderBy: { sortOrder: 'asc' }, take: 1 },
+} satisfies Prisma.MobileInclude;
+
+type HomepageMobile = Prisma.MobileGetPayload<{
+  include: typeof homepageMobileInclude;
+}>;
+type CategoryMobile = Prisma.MobileGetPayload<{
+  include: typeof categoryMobileInclude;
+}>;
 
 export async function generateMetadata(): Promise<Metadata> {
   let siteName = 'ZMobile Pakistan';
@@ -47,20 +65,16 @@ const priceCategories = [
 ];
 
 export default async function HomePage() {
-  let latestMobiles: any[] = [];
-  let brands: any[] = [];
-  let categoryPhones: Record<string, any[]> = {};
+  let latestMobiles: HomepageMobile[] = [];
+  let brands: Prisma.BrandGetPayload<object>[] = [];
+  let categoryPhones: Record<string, CategoryMobile[]> = {};
 
   try {
     const [latest, brandsData] = await Promise.all([
       prisma.mobile.findMany({
         where: { inStock: true },
         take: 10,
-        include: {
-          brand: { select: { name: true, slug: true } },
-          images: { orderBy: { sortOrder: 'asc' }, take: 1 },
-          priceHistory: { orderBy: { date: 'desc' }, take: 2 },
-        },
+        include: homepageMobileInclude,
         orderBy: { createdAt: 'desc' },
       }),
       prisma.brand.findMany({ orderBy: { sortOrder: 'asc' }, take: 15 }),
@@ -74,10 +88,7 @@ export default async function HomePage() {
         prisma.mobile.findMany({
           where: { inStock: true, price: { gte: cat.min, lte: cat.max } },
           take: 7,
-          include: {
-            brand: { select: { name: true, slug: true } },
-            images: { orderBy: { sortOrder: 'asc' }, take: 1 },
-          },
+          include: categoryMobileInclude,
           orderBy: { createdAt: 'desc' },
         })
       )
@@ -169,7 +180,7 @@ export default async function HomePage() {
                   <Link href={`/category/${cat.slug}`} className="section-link">VIEW ALL →</Link>
                 </div>
                 <div className="phones-scroll">
-                  {phones.map((m: any) => (
+                  {phones.map((m) => (
                     <PhoneCard
                       key={m.id}
                       id={m.id}
