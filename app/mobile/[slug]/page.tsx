@@ -40,11 +40,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export async function generateStaticParams() {
-  const mobiles = await prisma.mobile.findMany({ select: { slug: true }, take: 200 });
-  return mobiles.map(m => ({ slug: m.slug }));
-}
-
 export default async function MobileDetailPage({ params }: Props) {
   const mobile = await prisma.mobile.findUnique({
     where: { slug: params.slug },
