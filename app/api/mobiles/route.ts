@@ -3,6 +3,7 @@ import { prisma } from '@/lib/prisma';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { generateSlug } from '@/lib/utils';
+import type { Prisma } from '@prisma/client';
 
 type MobileImageInput = {
   url: string;
@@ -21,7 +22,7 @@ export async function GET(req: NextRequest) {
   const limit = parseInt(searchParams.get('limit') || '20');
   const skip = (page - 1) * limit;
 
-  const where: any = {};
+  const where: Prisma.MobileWhereInput = {};
   if (brand) where.brand = { slug: brand };
   if (featured) where.featured = true;
   if (minPrice || maxPrice) {

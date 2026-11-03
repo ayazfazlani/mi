@@ -1,5 +1,5 @@
 'use client';
-import { useState, useEffect, useCallback } from 'react';
+import { Suspense, useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { RemoteImage } from '@/components/ui/RemoteImage';
@@ -29,7 +29,7 @@ type SearchResults = {
   }[];
 };
 
-export default function SearchPage() {
+function SearchPageContent() {
   const searchParams = useSearchParams();
   const initialQ = searchParams.get('q') || '';
 
@@ -231,5 +231,13 @@ export default function SearchPage() {
         </div>
       )}
     </div>
+  );
+}
+
+export default function SearchPage() {
+  return (
+    <Suspense fallback={<div className="container" style={{ padding: '40px 16px' }}>Loading search...</div>}>
+      <SearchPageContent />
+    </Suspense>
   );
 }

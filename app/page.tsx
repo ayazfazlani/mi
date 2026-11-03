@@ -67,7 +67,7 @@ const priceCategories = [
 export default async function HomePage() {
   let latestMobiles: HomepageMobile[] = [];
   let brands: Prisma.BrandGetPayload<object>[] = [];
-  let categoryPhones: Record<string, CategoryMobile[]> = {};
+  const categoryPhones: Record<string, CategoryMobile[]> = {};
 
   try {
     const [latest, brandsData] = await Promise.all([

@@ -7,8 +7,8 @@ import { Prisma } from '@prisma/client';
 
 interface MobileImage {
   url: string;
-  publicId?: string;
-  alt?: string;
+  publicId?: string | null;
+  alt?: string | null;
 }
 
 interface MobileFormProps {
@@ -222,7 +222,15 @@ export default function MobileForm({ brands, initialData, isEdit }: MobileFormPr
       fullSpecs: specsObj,
     };
 
-    const url = isEdit ? `/api/mobiles/${initialData.id}` : '/api/mobiles';
+    let url = '/api/mobiles';
+    if (isEdit) {
+      if (!initialData) {
+        setError('Cannot update a mobile without existing data.');
+        setSaving(false);
+        return;
+      }
+      url = `/api/mobiles/${initialData.id}`;
+    }
     const method = isEdit ? 'PUT' : 'POST';
 
     const res = await fetch(url, {
