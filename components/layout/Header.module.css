@@ -1,0 +1,483 @@
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: white;
+  border-bottom: 1px solid var(--border);
+  transition: box-shadow 0.2s;
+  height: var(--nav-h);
+}
+.header.scrolled { box-shadow: 0 1px 8px rgba(0,0,0,0.06); }
+
+.inner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: var(--nav-h);
+}
+
+/* Logo — zmobiles style */
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  font-weight: 900;
+  font-size: 1.2rem;
+  text-decoration: none;
+  flex-shrink: 0;
+}
+.logoIcon {
+  width: 28px;
+  height: 28px;
+  background: var(--primary);
+  color: white;
+  font-weight: 900;
+  font-size: 1rem;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 2px;
+}
+.logoText {
+  color: var(--text);
+  font-size: 0.85rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: -0.3px;
+}
+.logoSub {
+  color: var(--primary);
+  font-size: 0.55rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  display: block;
+  margin-top: -2px;
+}
+
+/* Hamburger */
+.hamburger {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+.hamburger span {
+  display: block;
+  width: 20px;
+  height: 1.5px;
+  background: var(--text);
+  border-radius: 2px;
+}
+@media (min-width: 768px) { .hamburger { display: none; } }
+
+/* Desktop Nav */
+.nav {
+  display: none;
+  align-items: center;
+  gap: 2px;
+  margin-left: 8px;
+}
+@media (min-width: 768px) { .nav { display: flex; } }
+
+.navLink {
+  padding: 6px 12px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--text);
+  border-radius: var(--r);
+  transition: var(--transition);
+  text-decoration: none;
+}
+.navLink:hover { color: var(--primary); }
+
+/* Shop dropdown */
+.shopDrop { position: relative; }
+.shopBtn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--text);
+  padding: 6px 12px;
+}
+.shopBtn.active, .shopBtn:hover { color: var(--primary); }
+.shopBtn svg { transition: transform 0.2s; }
+.shopBtn.active svg { transform: rotate(180deg); }
+
+.dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: -16px;
+  min-width: 480px;
+  background: white;
+  border-radius: var(--r);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-lg);
+  z-index: 100;
+  overflow: hidden;
+  animation: fadeInUp 0.15s ease;
+}
+.dropdownInner { padding: 16px 20px 12px; }
+.dropSection {
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--text-3);
+  margin-bottom: 8px;
+}
+.priceGrid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2px; }
+.dropLink {
+  display: block;
+  padding: 7px 10px;
+  font-size: 0.82rem;
+  color: var(--text);
+  border-radius: var(--r-sm);
+  transition: var(--transition);
+}
+.dropLink:hover { background: rgba(33,150,243,0.04); color: var(--primary); }
+.brandGrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.brandDropItem {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  border-radius: var(--r-sm);
+  transition: var(--transition);
+  color: var(--text);
+}
+.brandDropItem:hover { background: rgba(33,150,243,0.04); color: var(--primary); }
+.brandInitial {
+  width: 24px;
+  height: 24px;
+  background: var(--primary);
+  color: white;
+  font-weight: 700;
+  font-size: 0.7rem;
+  border-radius: var(--r-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.viewAll {
+  display: inline-flex;
+  margin-top: 10px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--primary);
+  transition: var(--transition);
+}
+.viewAll:hover { opacity: 0.8; }
+
+/* Desktop search — always visible */
+.searchWrap {
+  display: none;
+  position: relative;
+  flex: 1;
+  max-width: 360px;
+}
+@media (min-width: 768px) { .searchWrap { display: block; } }
+.searchWrap form { width: 100%; position: relative; }
+.searchInput {
+  width: 100%;
+  padding: 7px 12px 7px 34px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-full);
+  font-size: 0.8rem;
+  outline: none;
+  background: var(--surface-2);
+  color: var(--text);
+  transition: var(--transition);
+}
+.searchInput:focus {
+  border-color: var(--primary);
+  background: white;
+}
+.searchInputIcon {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 14px;
+  height: 14px;
+  color: var(--text-3);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Live suggestions dropdown */
+.suggestPanel {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  min-width: min(420px, 92vw);
+  max-height: min(70vh, 480px);
+  overflow-y: auto;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  box-shadow: var(--shadow-lg, 0 12px 40px rgba(0,0,0,0.12));
+  z-index: 120;
+  padding: 6px 0;
+}
+.suggestSection { padding: 4px 0; }
+.suggestLabel {
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.7px;
+  color: var(--text-3);
+  padding: 6px 14px 4px;
+}
+.suggestItem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  text-decoration: none;
+  color: var(--text);
+  transition: background 0.12s;
+}
+.suggestItem:hover,
+.suggestActive {
+  background: rgba(33,150,243,0.06);
+}
+.suggestThumb {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
+  font-size: 0.95rem;
+}
+.suggestThumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.suggestInitial {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--primary);
+  color: white;
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+.suggestMeta {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.suggestTitle {
+  font-size: 0.82rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.suggestSub {
+  font-size: 0.7rem;
+  color: var(--text-2);
+}
+.suggestPrice {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--primary);
+  white-space: nowrap;
+}
+.suggestEmpty {
+  padding: 16px 14px;
+  font-size: 0.82rem;
+  color: var(--text-2);
+  text-align: center;
+}
+.suggestAll {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: none;
+  border-top: 1px solid var(--border);
+  background: transparent;
+  padding: 10px 14px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--primary);
+  cursor: pointer;
+}
+.suggestAll:hover { background: rgba(33,150,243,0.04); }
+
+.mobileSearchWrap {
+  position: relative;
+}
+.mobileSearchWrap .suggestPanel {
+  right: 0;
+  left: auto;
+  width: min(360px, 92vw);
+}
+
+/* Right actions */
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+.iconBtn {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--r);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  color: var(--text);
+  transition: var(--transition);
+  border: none;
+  cursor: pointer;
+}
+.iconBtn:hover { color: var(--primary); }
+
+/* Mobile search */
+.mobileSearchForm {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.mobileSearchInput {
+  padding: 7px 12px;
+  border: 1px solid var(--primary);
+  border-radius: var(--r-full);
+  font-size: 0.8rem;
+  outline: none;
+  width: 180px;
+}
+
+/* ============================================
+   Mobile Drawer — zmobiles style
+   ============================================ */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.4);
+  z-index: 200;
+  animation: fadeIn 0.15s ease;
+}
+.drawer {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: min(300px, 85vw);
+  background: white;
+  overflow-y: auto;
+  animation: slideIn 0.2s ease;
+}
+@keyframes slideIn {
+  from { transform: translateX(-100%); }
+  to   { transform: translateX(0); }
+}
+.drawerHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--border);
+}
+.drawerHello {
+  font-size: 0.6rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--primary);
+}
+.drawerTitle {
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+.closeBtn {
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--r);
+  background: var(--surface-2);
+  font-size: 0.85rem;
+  color: var(--text);
+  border: none;
+  cursor: pointer;
+}
+
+.drawerNav { padding: 6px 0; border-bottom: 1px solid var(--border); }
+.drawerLink {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 18px;
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: var(--text);
+  transition: var(--transition);
+}
+.drawerLink:hover { color: var(--primary); background: rgba(33,150,243,0.03); }
+.drawerLink svg {
+  width: 18px;
+  height: 18px;
+  color: var(--text-2);
+  flex-shrink: 0;
+}
+.drawerLinkChevron {
+  margin-left: auto;
+  width: 14px;
+  height: 14px;
+  color: var(--text-3);
+}
+
+.drawerSection { padding: 6px 0; border-bottom: 1px solid var(--border); }
+.drawerSectionLabel {
+  font-size: 0.6rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--text-3);
+  padding: 10px 18px 4px;
+}
+.drawerSubLink {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 18px;
+  font-size: 0.82rem;
+  color: var(--text-2);
+  transition: var(--transition);
+}
+.drawerSubLink:hover { color: var(--primary); }
+.drawerSubLink svg {
+  width: 16px;
+  height: 16px;
+  color: var(--text-3);
+  flex-shrink: 0;
+}
