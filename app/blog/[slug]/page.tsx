@@ -25,23 +25,6 @@ export async function generateMetadata({
       description: post.metaDesc || post.excerpt || '',
       images: post.coverImage ? [post.coverImage] : [],
     },
-    other: {
-      'script:ld+json': JSON.stringify({
-        '@context': 'https://schema.org',
-        '@type': 'Article',
-        headline: post.title,
-        description: post.excerpt,
-        image: post.coverImage,
-        datePublished: post.publishedAt,
-        dateModified: post.updatedAt,
-        author: { '@type': 'Organization', name: 'MobiStore Pakistan' },
-        publisher: {
-          '@type': 'Organization',
-          name: 'MobiStore Pakistan',
-          logo: { '@type': 'ImageObject', url: `${process.env.NEXT_PUBLIC_SITE_URL}/logo.png` },
-        },
-      }),
-    },
   };
 }
 
@@ -59,8 +42,25 @@ export default async function BlogPostPage({ params }: { params: { slug: string 
     orderBy: { publishedAt: 'desc' },
   }).catch(() => []);
 
+  const articleSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: post.title,
+    description: post.excerpt,
+    ...(post.coverImage ? { image: post.coverImage } : {}),
+    datePublished: post.publishedAt,
+    dateModified: post.updatedAt,
+    author: { '@type': 'Organization', name: 'MobiStore Pakistan' },
+    publisher: { '@type': 'Organization', name: 'MobiStore Pakistan' },
+  };
+
   return (
     <div style={{ padding: '40px 0' }}>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema).replace(/</g, '\\u003c') }}
+      />
+
       {/* Breadcrumb */}
       <div className="container" style={{ marginBottom: 24 }}>
         <nav style={{ fontSize: '0.82rem', color: 'var(--text-2)', display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>

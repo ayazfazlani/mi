@@ -20,12 +20,19 @@ interface Props {
   searchParams: ShopFilterValues;
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const brand = await prisma.brand.findUnique({ where: { slug: params.slug } });
   if (!brand) return { title: 'Brand Not Found' };
-  const title = brand.metaTitle || `${brand.name} Mobile Phones Price in Pakistan 2025`;
+  const title = brand.metaTitle || `${brand.name} Mobile Phones Price in Pakistan`;
   const description = brand.metaDesc || `All ${brand.name} mobile phones with latest prices in Pakistan. Compare ${brand.name} smartphones, specs and features.`;
-  return { title, description, openGraph: { title, description } };
+  const hasFilters = Object.entries(searchParams).some(([key, value]) => key !== 'page' && Boolean(value));
+  return {
+    title,
+    description,
+    openGraph: { title, description },
+    alternates: { canonical: `/brand/${brand.slug}` },
+    ...(hasFilters ? { robots: { index: false, follow: true } } : {}),
+  };
 }
 
 const PER_PAGE = 24;

@@ -73,6 +73,48 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
 input, textarea, select { font-family: inherit; }
 ul, ol { list-style: none; }
 
+.site-footer {
+  margin-top: 60px;
+  padding: 48px 0 24px;
+  background: #111827;
+  color: #e5e7eb;
+}
+.site-footer__link {
+  display: block;
+  padding: 5px 0;
+  color: #d1d5db;
+  font-size: 0.875rem;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+.site-footer__link:hover,
+.site-footer__link:focus-visible { color: #fff; text-decoration: underline; }
+.site-footer__socials { display: flex; gap: 10px; margin-top: 16px; }
+.site-footer__social {
+  display: flex;
+  width: 36px;
+  height: 36px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  background: rgba(255,255,255,0.12);
+  font-size: 0.9rem;
+}
+.site-footer__social:hover,
+.site-footer__social:focus-visible { background: rgba(255,255,255,0.22); }
+.site-footer__bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(255,255,255,0.18);
+}
+.site-footer__copyright { color: #cbd5e1; font-size: 0.8rem; }
+.site-footer__bottom-links { display: flex; gap: 16px; }
+.site-footer__bottom-links .site-footer__link { font-size: 0.8rem; }
+
 /* ============================================
    LAYOUT
    ============================================ */

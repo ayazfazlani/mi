@@ -18,13 +18,15 @@ type SearchParams = ShopFilterValues;
 
 export async function generateMetadata({ searchParams }: { searchParams: SearchParams }): Promise<Metadata> {
   const brand = searchParams.brand || '';
+  const hasFilters = Object.entries(searchParams).some(([key, value]) => key !== 'page' && Boolean(value));
   const title = brand
-    ? `${brand} Mobile Phones Price in Pakistan 2025`
-    : 'All Mobile Phones Price in Pakistan 2025 - Latest Smartphones';
+    ? `${brand} Mobile Phones Price in Pakistan`
+    : 'All Mobile Phones Price in Pakistan - Latest Smartphones';
   return {
     title,
     description: `Browse ${brand ? brand + ' ' : ''}mobile phone prices in Pakistan. Compare specs, features and buy online. Updated daily prices.`,
-    robots: { index: true, follow: true },
+    alternates: { canonical: '/shop' },
+    ...(hasFilters ? { robots: { index: false, follow: true } } : {}),
   };
 }
 

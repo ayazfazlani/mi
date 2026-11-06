@@ -1,15 +1,19 @@
 import { Prisma } from '@prisma/client';
 
 export const PRICE_RANGES = [
-  { label: 'Under 20,000', min: 0, max: 20000 },
-  { label: '20,000 – 30,000', min: 20000, max: 30000 },
-  { label: '30,000 – 50,000', min: 30000, max: 50000 },
-  { label: '50,000 – 80,000', min: 50000, max: 80000 },
-  { label: '80,000 – 100,000', min: 80000, max: 100000 },
-  { label: '100,000 – 150,000', min: 100000, max: 150000 },
-  { label: '150,000 – 200,000', min: 150000, max: 200000 },
-  { label: 'Above 200,000', min: 200000, max: undefined },
+  { label: 'Under 20,000', slug: 'under-20k', min: 0, max: 20000 },
+  { label: '20,000 – 30,000', slug: '20k-30k', min: 20000, max: 30000 },
+  { label: '30,000 – 50,000', slug: '30k-50k', min: 30000, max: 50000 },
+  { label: '50,000 – 80,000', slug: '50k-80k', min: 50000, max: 80000 },
+  { label: '80,000 – 100,000', slug: '80k-100k', min: 80000, max: 100000 },
+  { label: '100,000 – 150,000', slug: '100k-150k', min: 100000, max: 150000 },
+  { label: '150,000 – 200,000', slug: '150k-200k', min: 150000, max: 200000 },
+  { label: '200,000 – 500,000', slug: '200k-500k', min: 200000, max: 500000 },
 ] as const;
+
+export const PRICE_RANGE_BY_SLUG = Object.fromEntries(
+  PRICE_RANGES.map((range) => [range.slug, range])
+) as Record<(typeof PRICE_RANGES)[number]['slug'], (typeof PRICE_RANGES)[number]>;
 
 export const RAM_OPTIONS = ['2GB', '3GB', '4GB', '6GB', '8GB', '12GB', '16GB'];
 export const STORAGE_OPTIONS = ['32GB', '64GB', '128GB', '256GB', '512GB', '1TB'];

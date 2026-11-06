@@ -41,19 +41,6 @@ export async function generateMetadata(): Promise<Metadata> {
     title: `${siteName} - New Mobile Price in Pakistan`,
     description: siteDesc,
     openGraph: { title: `${siteName} - New Mobile Price in Pakistan`, description: siteDesc },
-    other: {
-      'script:ld+json': JSON.stringify({
-        '@context': 'https://schema.org',
-        '@type': 'WebSite',
-        name: siteName,
-        url: process.env.NEXT_PUBLIC_SITE_URL,
-        potentialAction: {
-          '@type': 'SearchAction',
-          target: `${process.env.NEXT_PUBLIC_SITE_URL}/search?q={search_term_string}`,
-          'query-input': 'required name=search_term_string',
-        },
-      }),
-    },
   };
 }
 

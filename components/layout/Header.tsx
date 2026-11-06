@@ -3,17 +3,7 @@ import Link from 'next/link';
 import { useState, useEffect, useRef } from 'react';
 import styles from './Header.module.css';
 import { SearchSuggest } from './SearchSuggest';
-
-const priceRanges = [
-  { label: '10,000 - 20,000', slug: '10k-20k' },
-  { label: '20,000 - 30,000', slug: '20k-30k' },
-  { label: '30,000 - 50,000', slug: '30k-50k' },
-  { label: '50,000 - 80,000', slug: '50k-80k' },
-  { label: '80,000 - 1,00,000', slug: '80k-100k' },
-  { label: '1,00,000 - 1,50,000', slug: '100k-150k' },
-  { label: '1,50,000 - 2,00,000', slug: '150k-200k' },
-  { label: '2,00,000 - 5,00,000', slug: '200k-500k' },
-];
+import { PRICE_RANGES } from '@/lib/shop-filters';
 
 export function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -79,7 +69,7 @@ export function Header() {
                   <div className={styles.dropdown}>
                     <div className={styles.dropdownInner}>
                       <div className={styles.priceGrid}>
-                        {priceRanges.map(r => (
+                        {PRICE_RANGES.map(r => (
                           <Link key={r.slug} href={`/category/${r.slug}`} className={styles.dropLink} onClick={() => setShopOpen(false)}>
                             {r.label}
                           </Link>

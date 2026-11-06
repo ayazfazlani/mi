@@ -1,16 +1,15 @@
 import Link from 'next/link';
+import { PRICE_RANGES } from '@/lib/shop-filters';
 
-interface Props { siteName: string; }
+interface Props {
+  siteName: string;
+  socialLinks?: { facebook?: string; instagram?: string; twitter?: string };
+}
 
-export function Footer({ siteName }: Props) {
+export function Footer({ siteName, socialLinks = {} }: Props) {
   const year = new Date().getFullYear();
   return (
-    <footer style={{
-      background: 'var(--bg-dark)',
-      color: 'rgba(255,255,255,0.7)',
-      padding: '48px 0 24px',
-      marginTop: '60px',
-    }}>
+    <footer className="site-footer">
       <div className="container">
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '32px', marginBottom: '40px' }}>
           {/* Brand */}
@@ -22,10 +21,14 @@ export function Footer({ siteName }: Props) {
             <p style={{ fontSize: '0.875rem', lineHeight: 1.7, color: 'rgba(255,255,255,0.5)' }}>
               Pakistan&apos;s leading mobile phone price comparison platform. Find the best deals and latest specs.
             </p>
-            <div style={{ display: 'flex', gap: '10px', marginTop: '16px' }}>
-              {['📘', '🐦', '📸', '▶️'].map((icon, i) => (
-                <a key={i} href="#" style={{ width: 36, height: 36, background: 'rgba(255,255,255,0.08)', borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.9rem', transition: 'var(--transition)', textDecoration: 'none' }}>
-                  {icon}
+            <div className="site-footer__socials">
+              {[
+                { href: socialLinks.facebook, label: 'Facebook', icon: '📘' },
+                { href: socialLinks.twitter, label: 'Twitter/X', icon: '🐦' },
+                { href: socialLinks.instagram, label: 'Instagram', icon: '📸' },
+              ].filter((social) => social.href).map((social) => (
+                <a key={social.label} href={social.href} target="_blank" rel="noopener noreferrer" aria-label={social.label} className="site-footer__social">
+                  {social.icon}
                 </a>
               ))}
             </div>
@@ -41,7 +44,7 @@ export function Footer({ siteName }: Props) {
               { href: '/blog', label: 'Blog' },
               { href: '/contact', label: 'Contact Us' },
             ].map(l => (
-              <Link key={l.href} href={l.href} style={{ display: 'block', color: 'rgba(255,255,255,0.55)', fontSize: '0.875rem', padding: '5px 0', transition: 'color 0.2s', textDecoration: 'none' }}>
+              <Link key={l.href} href={l.href} className="site-footer__link">
                 {l.label}
               </Link>
             ))}
@@ -51,7 +54,7 @@ export function Footer({ siteName }: Props) {
           <div>
             <h4 style={{ color: 'white', fontWeight: 700, marginBottom: 14, fontSize: '0.875rem', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Popular Brands</h4>
             {['Samsung', 'Apple', 'Vivo', 'Tecno', 'Infinix', 'Xiaomi', 'Realme', 'ZTE'].map(b => (
-              <Link key={b} href={`/brand/${b.toLowerCase()}`} style={{ display: 'block', color: 'rgba(255,255,255,0.55)', fontSize: '0.875rem', padding: '5px 0', textDecoration: 'none' }}>
+              <Link key={b} href={`/brand/${b.toLowerCase()}`} className="site-footer__link">
                 {b}
               </Link>
             ))}
@@ -60,30 +63,21 @@ export function Footer({ siteName }: Props) {
           {/* Price Ranges */}
           <div>
             <h4 style={{ color: 'white', fontWeight: 700, marginBottom: 14, fontSize: '0.875rem', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Price Ranges</h4>
-            {[
-              { label: 'Mobiles under 20,000', slug: '10k-20k' },
-              { label: 'Mobiles under 30,000', slug: '20k-30k' },
-              { label: 'Mobiles under 50,000', slug: '30k-50k' },
-              { label: 'Mobiles 50K-80K', slug: '50k-80k' },
-              { label: 'Mobiles 80K-100K', slug: '80k-100k' },
-              { label: 'Mobiles above 1 Lac', slug: '100k-150k' },
-            ].map(r => (
-              <Link key={r.slug} href={`/category/${r.slug}`} style={{ display: 'block', color: 'rgba(255,255,255,0.55)', fontSize: '0.875rem', padding: '5px 0', textDecoration: 'none' }}>
-                {r.label}
+            {PRICE_RANGES.map(r => (
+              <Link key={r.slug} href={`/category/${r.slug}`} className="site-footer__link">
+                Mobiles {r.label}
               </Link>
             ))}
           </div>
         </div>
 
         {/* Bottom */}
-        <div style={{ borderTop: '1px solid rgba(255,255,255,0.08)', paddingTop: '20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
-          <p style={{ fontSize: '0.8rem', color: 'rgba(255,255,255,0.35)' }}>
+        <div className="site-footer__bottom">
+          <p className="site-footer__copyright">
             © {year} {siteName}. All rights reserved. | Mobile Prices in Pakistan
           </p>
-          <div style={{ display: 'flex', gap: '16px' }}>
-            {['Privacy Policy', 'Terms of Service', 'Sitemap'].map(t => (
-              <a key={t} href="#" style={{ fontSize: '0.78rem', color: 'rgba(255,255,255,0.35)', textDecoration: 'none' }}>{t}</a>
-            ))}
+          <div className="site-footer__bottom-links">
+            <Link href="/sitemap.xml" className="site-footer__link">Sitemap</Link>
           </div>
         </div>
       </div>

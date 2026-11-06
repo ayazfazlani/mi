@@ -1,11 +1,12 @@
 import { Metadata } from 'next';
 import { Suspense } from 'react';
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import Link from 'next/link';
 import { prisma } from '@/lib/prisma';
 import { PhoneCard } from '@/components/phone/PhoneCard';
 import { ShopFilters } from '@/components/phone/ShopFilters';
 import {
+  PRICE_RANGES,
   ShopFilterValues,
   buildMobileWhere,
   buildOrderBy,
@@ -19,29 +20,42 @@ interface Props {
   searchParams: ShopFilterValues;
 }
 
-const PRICE_MAP: Record<string, { min: number; max: number; label: string }> = {
-  '10k-20k':    { min: 10000,  max: 20000,  label: '10,000 - 20,000' },
-  '20k-30k':    { min: 20000,  max: 30000,  label: '20,000 - 30,000' },
-  '30k-50k':    { min: 30000,  max: 50000,  label: '30,000 - 50,000' },
-  '50k-80k':    { min: 50000,  max: 80000,  label: '50,000 - 80,000' },
-  '80k-100k':   { min: 80000,  max: 100000, label: '80,000 - 1,00,000' },
-  '100k-150k':  { min: 100000, max: 150000, label: '1,00,000 - 1,50,000' },
-  '150k-200k':  { min: 150000, max: 200000, label: '1,50,000 - 2,00,000' },
-  '200k-500k':  { min: 200000, max: 500000, label: '2,00,000 - 5,00,000' },
-};
+const PRICE_MAP: Record<string, { min: number; max?: number; label: string }> = Object.fromEntries([
+  ...PRICE_RANGES.map(({ slug, min, max, label }) => [slug, { min, max, label }]),
+  ['10k-20k', { min: 10000, max: 20000, label: '10,000 - 20,000' }],
+]);
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const priceRange = PRICE_MAP[params.slug];
   const cat = await prisma.category.findUnique({ where: { slug: params.slug } });
   const name = cat?.name || (priceRange ? `Mobile Phones PKR ${priceRange.label}` : params.slug);
-  const title = cat?.metaTitle || `${name} Price in Pakistan 2025`;
-  const desc = cat?.metaDesc || `Best mobile phones ${priceRange ? `between PKR ${priceRange.label}` : ''} available in Pakistan. Compare specs and prices.`;
-  return { title, description: desc, openGraph: { title, description: desc } };
+  const rangeTitle = priceRange
+    ? priceRange.min === 0
+      ? 'Best Mobile Phones Under PKR 20,000 in Pakistan'
+      : `Best Mobile Phones PKR ${priceRange.label} in Pakistan`
+    : `${name} Price in Pakistan`;
+  const title = cat?.metaTitle || rangeTitle;
+  const rangeDescription = priceRange
+    ? priceRange.min === 0
+      ? 'for phones priced under PKR 20,000'
+      : `for phones priced PKR ${priceRange.label}`
+    : `in ${name}`;
+  const desc = cat?.metaDesc || `Compare mobile phone prices, specifications, and features ${rangeDescription} in Pakistan. Find a phone that fits your budget.`;
+  const hasFilters = Object.entries(searchParams).some(([key, value]) => key !== 'page' && Boolean(value));
+  return {
+    title,
+    description: desc,
+    openGraph: { title, description: desc },
+    alternates: { canonical: `/category/${params.slug}` },
+    ...(hasFilters ? { robots: { index: false, follow: true } } : {}),
+  };
 }
 
 const PER_PAGE = 24;
 
 export default async function CategoryPage({ params, searchParams }: Props) {
+  if (params.slug === '10k-20k') permanentRedirect('/category/under-20k');
+
   const priceRange = PRICE_MAP[params.slug];
   const cat = await prisma.category.findUnique({ where: { slug: params.slug } });
 
@@ -52,7 +66,9 @@ export default async function CategoryPage({ params, searchParams }: Props) {
   if (params.slug === 'keypad') {
     heading = 'Keypad Mobile Phones Price in Pakistan';
   } else if (priceRange) {
-    heading = `Mobile Phones PKR ${priceRange.label} - Price in Pakistan`;
+    heading = priceRange.min === 0
+      ? 'Mobile Phones Under PKR 20,000 - Prices in Pakistan'
+      : `Mobile Phones PKR ${priceRange.label} - Prices in Pakistan`;
     baseMin = String(priceRange.min);
     baseMax = String(priceRange.max);
   } else if (cat) {
@@ -115,12 +131,25 @@ export default async function CategoryPage({ params, searchParams }: Props) {
         </p>
         {priceRange && (
           <p style={{ color: 'var(--text-2)', marginTop: 10, lineHeight: 1.8, fontSize: '0.875rem' }}>
-            Looking for the best mobile phones in the PKR {priceRange.label} price range in Pakistan?
+              Looking for the best mobile phones {priceRange.min === 0 ? 'under' : 'in the'} PKR {priceRange.label} price range in Pakistan?
             We&apos;ve compiled the latest phones with full specs, user reviews and price history.
             Find your perfect smartphone within your budget.
           </p>
         )}
       </div>
+
+      {priceRange && (
+        <nav aria-label="Other mobile phone price ranges" style={{ marginTop: 36 }}>
+          <h2 style={{ marginBottom: 12 }}>Explore phones in other budgets</h2>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+            {PRICE_RANGES.filter((range) => range.slug !== params.slug).map((range) => (
+              <Link key={range.slug} href={`/category/${range.slug}`} className="btn btn-outline btn-sm">
+                {range.label}
+              </Link>
+            ))}
+          </div>
+        </nav>
+      )}
 
       <div className="shop-layout">
         <Suspense fallback={<aside className="filter-sidebar">Loading filters…</aside>}>
@@ -128,6 +157,8 @@ export default async function CategoryPage({ params, searchParams }: Props) {
             brands={brands}
             totalResults={total}
             basePath={`/category/${params.slug}`}
+            baseMin={baseMin}
+            baseMax={baseMax}
           />
         </Suspense>
 

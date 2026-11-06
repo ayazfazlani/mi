@@ -21,24 +21,46 @@ export default function AdminSeoPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [loaded, setLoaded] = useState(false);
+  const [cloudinarySecretConfigured, setCloudinarySecretConfigured] = useState(false);
+  const [error, setError] = useState('');
 
   useEffect(() => {
     fetch('/api/seo')
       .then((r) => r.json())
-      .then((data) => { setSettings(data); setLoading(false); });
+      .then((data) => {
+        if (!data || typeof data !== 'object' || data.error) throw new Error(data?.error || 'Unable to load settings');
+        setCloudinarySecretConfigured(data.cloudinary_api_secret_configured === 'true');
+        const safeSettings = { ...data };
+        delete safeSettings.cloudinary_api_secret_configured;
+        setSettings(safeSettings);
+        setLoaded(true);
+      })
+      .catch((loadError: unknown) => setError(loadError instanceof Error ? loadError.message : 'Unable to load settings'))
+      .finally(() => setLoading(false));
   }, []);
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
-    await fetch('/api/seo', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(settings),
-    });
-    setSaving(false);
-    setSaved(true);
-    setTimeout(() => setSaved(false), 3000);
+    setError('');
+    try {
+      const response = await fetch('/api/seo', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(settings),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || 'Unable to save settings');
+      setSettings((current) => ({ ...current, cloudinary_api_secret: '' }));
+      setCloudinarySecretConfigured((current) => current || Boolean(settings.cloudinary_api_secret?.trim()));
+      setSaved(true);
+      setTimeout(() => setSaved(false), 3000);
+    } catch (saveError) {
+      setError(saveError instanceof Error ? saveError.message : 'Unable to save settings');
+    } finally {
+      setSaving(false);
+    }
   };
 
   const inputStyle = { background: 'var(--surface-2)', border: '1.5px solid var(--border)', borderRadius: 'var(--r)', padding: '10px 14px', fontSize: '0.9rem', width: '100%', color: 'inherit' };
@@ -55,6 +77,11 @@ export default function AdminSeoPage() {
           ✅ Settings saved successfully!
         </div>
       )}
+      {error && (
+        <div role="alert" style={{ background: 'rgba(239,68,68,0.1)', color: '#B91C1C', borderRadius: 'var(--r)', padding: '12px 16px', marginBottom: 20, border: '1px solid rgba(239,68,68,0.2)', fontWeight: 600 }}>
+          {error}
+        </div>
+      )}
 
       {loading ? (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
@@ -62,6 +89,8 @@ export default function AdminSeoPage() {
             <div key={i} style={{ height: 60, background: 'white', borderRadius: 'var(--r-lg)', border: '1px solid var(--border)', animation: 'pulse 1.5s infinite' }} />
           ))}
         </div>
+      ) : !loaded ? (
+        <p role="status" style={{ color: 'var(--text-2)' }}>Settings could not be loaded. Reload the page to try again.</p>
       ) : (
         <form onSubmit={handleSave}>
           {/* Main SEO */}
@@ -122,6 +151,37 @@ export default function AdminSeoPage() {
             </div>
           </div>
 
+          <div style={{ background: 'white', borderRadius: 'var(--r-lg)', border: '1px solid var(--border)', padding: 24, marginBottom: 20 }}>
+            <h2 style={{ fontWeight: 700, marginBottom: 8 }}>☁️ Cloudinary</h2>
+            <p style={{ fontSize: '0.82rem', color: 'var(--text-2)', marginBottom: 20 }}>
+              Configure image uploads. API secrets are stored server-side and never sent back to this page.
+              {cloudinarySecretConfigured ? ' An API secret is configured.' : ' No API secret is configured yet.'}
+            </p>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 16 }}>
+              {[
+                { key: 'cloudinary_cloud_name', label: 'Cloud name', placeholder: 'your-cloud-name' },
+                { key: 'cloudinary_api_key', label: 'API key', placeholder: 'Cloudinary API key' },
+              ].map(({ key, label, placeholder }) => (
+                <div key={key}>
+                  <label style={{ display: 'block', fontWeight: 600, fontSize: '0.82rem', color: 'var(--text-2)', marginBottom: 4 }} htmlFor={`seo-${key}`}>{label}</label>
+                  <input id={`seo-${key}`} value={settings[key] || ''} onChange={(e) => setSettings((p) => ({ ...p, [key]: e.target.value }))} style={inputStyle} placeholder={placeholder} autoComplete="off" />
+                </div>
+              ))}
+              <div>
+                <label style={{ display: 'block', fontWeight: 600, fontSize: '0.82rem', color: 'var(--text-2)', marginBottom: 4 }} htmlFor="seo-cloudinary_api_secret">API secret</label>
+                <input
+                  id="seo-cloudinary_api_secret"
+                  type="password"
+                  value={settings.cloudinary_api_secret || ''}
+                  onChange={(e) => setSettings((p) => ({ ...p, cloudinary_api_secret: e.target.value }))}
+                  style={inputStyle}
+                  placeholder={cloudinarySecretConfigured ? 'Leave blank to keep the current secret' : 'Cloudinary API secret'}
+                  autoComplete="new-password"
+                />
+              </div>
+            </div>
+          </div>
+
           {/* Social */}
           <div style={{ background: 'white', borderRadius: 'var(--r-lg)', border: '1px solid var(--border)', padding: 24, marginBottom: 20 }}>
             <h2 style={{ fontWeight: 700, marginBottom: 20 }}>📣 Social Media</h2>
@@ -153,6 +213,14 @@ export default function AdminSeoPage() {
                 </div>
               );
             })()}
+          </div>
+
+          <div style={{ background: 'white', borderRadius: 'var(--r-lg)', border: '1px solid var(--border)', padding: 20, marginBottom: 24 }}>
+            <h2 style={{ fontWeight: 700, marginBottom: 8 }}>🗺️ Automatic sitemap</h2>
+            <p style={{ color: 'var(--text-2)', fontSize: '0.875rem' }}>
+              The sitemap updates from published pages, brands, categories, and mobile listings at{' '}
+              <a href="/sitemap.xml" target="_blank" rel="noreferrer" style={{ color: 'var(--primary)', textDecoration: 'underline' }}>/sitemap.xml</a>.
+            </p>
           </div>
 
           <div style={{ display: 'flex', justifyContent: 'flex-end' }}>

@@ -6,6 +6,7 @@ import {
   BATTERY_OPTIONS,
   CAMERA_OPTIONS,
   CHARGING_OPTIONS,
+  PRICE_RANGE_BY_SLUG,
   PRICE_RANGES,
   RAM_OPTIONS,
   REFRESH_OPTIONS,
@@ -25,6 +26,8 @@ interface Props {
   /** Hide brand list when already on a brand page */
   hideBrand?: boolean;
   basePath?: string;
+  baseMin?: string;
+  baseMax?: string;
 }
 
 function Chip({
@@ -43,7 +46,14 @@ function Chip({
   );
 }
 
-export function ShopFilters({ brands, totalResults, hideBrand = false, basePath }: Props) {
+export function ShopFilters({
+  brands,
+  totalResults,
+  hideBrand = false,
+  basePath,
+  baseMin,
+  baseMax,
+}: Props) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -51,6 +61,9 @@ export function ShopFilters({ brands, totalResults, hideBrand = false, basePath 
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const path = basePath || pathname;
+  const categorySlug = pathname.match(/^\/category\/([^/]+)$/)?.[1];
+  const routeBrand = pathname.match(/^\/brand\/([^/]+)$/)?.[1];
+  const pathRange = categorySlug ? PRICE_RANGE_BY_SLUG[categorySlug as keyof typeof PRICE_RANGE_BY_SLUG] : undefined;
 
   const current = useMemo(() => ({
     brand: searchParams.get('brand') || '',
@@ -68,16 +81,18 @@ export function ShopFilters({ brands, totalResults, hideBrand = false, basePath 
     q: searchParams.get('q') || '',
   }), [searchParams]);
 
-  const [minInput, setMinInput] = useState(current.min);
-  const [maxInput, setMaxInput] = useState(current.max);
+  const effectiveMin = current.min || baseMin || (pathRange ? String(pathRange.min) : '');
+  const effectiveMax = current.max || baseMax || (pathRange?.max !== undefined ? String(pathRange.max) : '');
+  const [minInput, setMinInput] = useState(effectiveMin);
+  const [maxInput, setMaxInput] = useState(effectiveMax);
 
   useEffect(() => {
-    setMinInput(current.min);
-    setMaxInput(current.max);
-  }, [current.min, current.max]);
+    setMinInput(effectiveMin);
+    setMaxInput(effectiveMax);
+  }, [effectiveMin, effectiveMax]);
 
   const activeCount = [
-    current.brand, current.min || current.max, current.ram, current.storage,
+    current.brand, effectiveMin || effectiveMax, current.ram, current.storage,
     current.refresh, current.charging, current.battery, current.camera,
     current.stock, current.featured,
   ].filter(Boolean).length;
@@ -104,10 +119,42 @@ export function ShopFilters({ brands, totalResults, hideBrand = false, basePath 
   const selectPrice = (min?: number, max?: number) => {
     const minStr = min !== undefined ? String(min) : '';
     const maxStr = max !== undefined ? String(max) : '';
-    const same = current.min === minStr && current.max === maxStr;
+    const same = effectiveMin === minStr && effectiveMax === maxStr;
+    if (same) {
+      const params = new URLSearchParams();
+      Object.entries(current).forEach(([key, value]) => {
+        if (key === 'min' || key === 'max' || key === 'sort' && value === 'latest' || !value) return;
+        params.set(key, value);
+      });
+      const query = params.toString();
+      startTransition(() => {
+        router.push(query ? `/shop?${query}` : '/shop');
+        setMobileOpen(false);
+      });
+      return;
+    }
+
+    const range = PRICE_RANGES.find((candidate) =>
+      candidate.min === min && candidate.max === max
+    );
+    if (range) {
+      const params = new URLSearchParams();
+      Object.entries(current).forEach(([key, value]) => {
+        if (key === 'min' || key === 'max' || key === 'page' || key === 'sort' && value === 'latest' || !value) return;
+        params.set(key, value);
+      });
+      if (routeBrand && !params.has('brand')) params.set('brand', routeBrand);
+      const query = params.toString();
+      startTransition(() => {
+        router.push(query ? `/category/${range.slug}?${query}` : `/category/${range.slug}`);
+        setMobileOpen(false);
+      });
+      return;
+    }
+
     pushFilters({
-      min: same ? undefined : (minStr || undefined),
-      max: same ? undefined : (maxStr || undefined),
+      min: minStr || undefined,
+      max: maxStr || undefined,
     });
   };
 
@@ -176,7 +223,8 @@ export function ShopFilters({ brands, totalResults, hideBrand = false, basePath 
           {PRICE_RANGES.map((r) => {
             const minStr = String(r.min);
             const maxStr = r.max !== undefined ? String(r.max) : '';
-            const active = current.min === minStr && current.max === maxStr;
+            const active = (!current.min && !current.max && pathRange?.slug === r.slug)
+              || (effectiveMin === minStr && effectiveMax === maxStr);
             return (
               <Chip key={r.label} active={active} onClick={() => selectPrice(r.min, r.max)}>
                 {r.label}
