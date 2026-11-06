@@ -15,8 +15,8 @@ export function Footer({ siteName, socialLinks = {} }: Props) {
           {/* Brand */}
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '4px', marginBottom: '12px' }}>
-              <span style={{ color: 'var(--primary)', fontSize: '1.7rem', fontWeight: 900 }}>Z</span>
-              <span style={{ color: 'white', fontSize: '1.2rem', fontWeight: 800 }}>{siteName}</span>
+              <span aria-hidden="true" style={{ width: 30, height: 30, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', borderRadius: 7, background: 'var(--primary)', color: 'white', fontSize: '1rem', fontWeight: 900 }}>W</span>
+              <span style={{ color: 'white', fontSize: '1.2rem', fontWeight: 800 }}>What Mobile</span>
             </div>
             <p style={{ fontSize: '0.875rem', lineHeight: 1.7, color: 'rgba(255,255,255,0.5)' }}>
               Pakistan&apos;s leading mobile phone price comparison platform. Find the best deals and latest specs.

@@ -27,7 +27,7 @@ type CategoryMobile = Prisma.MobileGetPayload<{
 }>;
 
 export async function generateMetadata(): Promise<Metadata> {
-  let siteName = 'ZMobile Pakistan';
+  let siteName = 'What Mobile Pakistan';
   let siteDesc = 'Find the latest mobile phones with prices, specs, reviews and price history in Pakistan. Compare phones and get best deals.';
   try {
     const [n, d] = await Promise.all([

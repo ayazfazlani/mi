@@ -45,10 +45,11 @@ export function Header() {
             </button>
 
             {/* Logo */}
-            <Link href="/" className={styles.logo}>
-              <span className={styles.logoIcon}>Z</span>
+            <Link href="/" className={styles.logo} aria-label="What Mobile home">
+              <span className={styles.logoIcon}>W</span>
               <div>
-                <span className={styles.logoText}>MOBILE</span>
+                <span className={styles.logoText}>WHAT</span>
+                <span className={styles.logoSub}>MOBILE</span>
               </div>
             </Link>
 
