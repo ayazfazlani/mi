@@ -26,7 +26,7 @@ export async function generateMetadata(): Promise<Metadata> {
   }
 
   return {
-    metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'),
+    metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://www.themobile.sbs'),
     title: { default: siteName, template: `%s | ${siteName}` },
     description: siteDesc,
     keywords: ['mobile phones Pakistan', 'mobile price Pakistan', 'smartphone price', 'buy mobile online Pakistan'],
@@ -56,7 +56,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     console.error('Unable to load site schema settings:', error);
   }
 
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.themobile.sbs';
   const organizationSchema = {
     '@context': 'https://schema.org',
     '@graph': [

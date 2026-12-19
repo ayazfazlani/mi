@@ -35,7 +35,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       type: 'website',
     },
     alternates: {
-      canonical: `${process.env.NEXT_PUBLIC_SITE_URL}/mobile/${params.slug}`,
+      canonical: `/mobile/${params.slug}`,
     },
   };
 }

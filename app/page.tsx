@@ -40,6 +40,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: `${siteName} - New Mobile Price in Pakistan`,
     description: siteDesc,
+    alternates: { canonical: '/' },
     openGraph: { title: `${siteName} - New Mobile Price in Pakistan`, description: siteDesc },
   };
 }

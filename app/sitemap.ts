@@ -5,7 +5,7 @@ import { PRICE_RANGES } from '@/lib/shop-filters';
 export const dynamic = 'force-dynamic';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000').replace(/\/+$/, '');
+  const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://www.themobile.sbs').replace(/\/+$/, '');
   const staticPages: MetadataRoute.Sitemap = [
     { url: siteUrl, changeFrequency: 'daily', priority: 1 },
     { url: `${siteUrl}/shop`, changeFrequency: 'daily', priority: 0.9 },
