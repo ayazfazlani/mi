@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { generateSlug } from '@/lib/utils';
+import CloudinaryImageField from '@/components/admin/CloudinaryImageField';
 
 interface Post {
   id: string;
@@ -105,10 +106,14 @@ export default function AdminBlogPage() {
                   <label style={{ display: 'block', fontWeight: 600, fontSize: '0.82rem', color: 'var(--text-2)', marginBottom: 6 }}>Slug *</label>
                   <input required value={form.slug} onChange={(e) => set('slug', e.target.value)} style={inputStyle} id="blog-slug" />
                 </div>
-                <div>
-                  <label style={{ display: 'block', fontWeight: 600, fontSize: '0.82rem', color: 'var(--text-2)', marginBottom: 6 }}>Cover Image URL</label>
-                  <input value={form.coverImage} onChange={(e) => set('coverImage', e.target.value)} style={inputStyle} placeholder="https://..." id="blog-cover" />
-                </div>
+                <CloudinaryImageField
+                  id="blog-cover"
+                  label="Cover Image URL"
+                  value={form.coverImage}
+                  onChange={(value) => set('coverImage', value)}
+                  folder="blog"
+                  inputStyle={inputStyle}
+                />
               </div>
               <div>
                 <label style={{ display: 'block', fontWeight: 600, fontSize: '0.82rem', color: 'var(--text-2)', marginBottom: 6 }}>Excerpt (shown in listings)</label>

@@ -17,7 +17,7 @@ export async function GET() {
   map.cloudinary_cloud_name ||= process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME || process.env.CLOUDINARY_CLOUD_NAME || '';
   map.cloudinary_api_key ||= process.env.CLOUDINARY_API_KEY || '';
   map.cloudinary_api_secret_configured = settings.some((setting) => setting.key === 'cloudinary_api_secret' && setting.value)
-    || Boolean(process.env.CLOUDINARY_API_SECRET)
+    || Boolean(process.env.CLOUDINARY_API_SECRET || process.env.CLOUDINARY_URL)
     ? 'true'
     : 'false';
   return NextResponse.json(map);

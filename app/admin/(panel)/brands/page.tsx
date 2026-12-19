@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react';
 import { RemoteImage } from '@/components/ui/RemoteImage';
 import { generateSlug, normalizeImageUrl } from '@/lib/utils';
+import CloudinaryImageField from '@/components/admin/CloudinaryImageField';
 
 interface Brand {
   id: string;
@@ -106,17 +107,14 @@ export default function AdminBrandsPage() {
                 <label style={{ display: 'block', fontWeight: 600, fontSize: '0.82rem', color: 'var(--text-2)', marginBottom: 6 }}>Slug *</label>
                 <input required value={form.slug} onChange={(e) => set('slug', e.target.value)} style={inputStyle} id="brand-slug" />
               </div>
-              <div>
-                <label style={{ display: 'block', fontWeight: 600, fontSize: '0.82rem', color: 'var(--text-2)', marginBottom: 6 }}>Logo URL</label>
-                <input
-                  value={form.logo}
-                  onChange={(e) => set('logo', e.target.value)}
-                  onBlur={(e) => set('logo', normalizeImageUrl(e.target.value))}
-                  style={inputStyle}
-                  placeholder="Direct image URL (not a Google search link)"
-                  id="brand-logo"
-                />
-              </div>
+              <CloudinaryImageField
+                id="brand-logo"
+                label="Logo URL"
+                value={form.logo}
+                onChange={(value) => set('logo', normalizeImageUrl(value))}
+                folder="brands"
+                inputStyle={inputStyle}
+              />
               <div>
                 <label style={{ display: 'block', fontWeight: 600, fontSize: '0.82rem', color: 'var(--text-2)', marginBottom: 6 }}>Sort Order</label>
                 <input type="number" value={form.sortOrder} onChange={(e) => set('sortOrder', parseInt(e.target.value))} style={inputStyle} id="brand-sort" />

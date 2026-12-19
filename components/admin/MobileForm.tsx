@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { generateSlug } from '@/lib/utils';
 import { Prisma } from '@prisma/client';
+import { uploadImageFile } from '@/lib/cloudinary-client';
 
 interface MobileImage {
   url: string;
@@ -149,24 +150,18 @@ export default function MobileForm({ brands, initialData, isEdit }: MobileFormPr
     const files = e.target.files;
     if (!files) return;
     setUploadingImg(true);
-    for (const file of Array.from(files)) {
-      const fd = new FormData();
-      fd.append('file', file);
-      try {
-        const res = await fetch('/api/upload', { method: 'POST', body: fd });
-        const data = await res.json();
-        setImages((prev) => [...prev, { url: data.url, publicId: data.publicId, alt: form.name }]);
-      } catch {
-        // If Cloudinary not configured, add placeholder
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-          setImages((prev) => [...prev, { url: ev.target?.result as string, alt: form.name }]);
-        };
-        reader.readAsDataURL(file);
+    setError('');
+    try {
+      for (const file of Array.from(files)) {
+        const uploaded = await uploadImageFile(file, 'mobiles');
+        setImages((prev) => [...prev, { ...uploaded, alt: form.name }]);
       }
+    } catch (uploadError) {
+      setError(uploadError instanceof Error ? uploadError.message : 'Image upload failed');
+    } finally {
+      setUploadingImg(false);
+      if (fileRef.current) fileRef.current.value = '';
     }
-    setUploadingImg(false);
-    if (fileRef.current) fileRef.current.value = '';
   };
 
   const removeImage = (index: number) =>

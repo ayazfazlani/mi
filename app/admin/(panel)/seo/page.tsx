@@ -23,6 +23,9 @@ export default function AdminSeoPage() {
   const [saved, setSaved] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const [cloudinarySecretConfigured, setCloudinarySecretConfigured] = useState(false);
+  const [testingCloudinary, setTestingCloudinary] = useState(false);
+  const [cloudinaryTestResult, setCloudinaryTestResult] = useState('');
+  const [cloudinaryTestError, setCloudinaryTestError] = useState('');
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -60,6 +63,22 @@ export default function AdminSeoPage() {
       setError(saveError instanceof Error ? saveError.message : 'Unable to save settings');
     } finally {
       setSaving(false);
+    }
+  };
+
+  const testCloudinary = async () => {
+    setTestingCloudinary(true);
+    setCloudinaryTestResult('');
+    setCloudinaryTestError('');
+    try {
+      const response = await fetch('/api/seo/cloudinary-test', { method: 'POST' });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || 'Cloudinary connection failed');
+      setCloudinaryTestResult('Connected successfully. Cloudinary is ready for image uploads.');
+    } catch (testError) {
+      setCloudinaryTestError(testError instanceof Error ? testError.message : 'Cloudinary connection failed');
+    } finally {
+      setTestingCloudinary(false);
     }
   };
 
@@ -154,8 +173,8 @@ export default function AdminSeoPage() {
           <div style={{ background: 'white', borderRadius: 'var(--r-lg)', border: '1px solid var(--border)', padding: 24, marginBottom: 20 }}>
             <h2 style={{ fontWeight: 700, marginBottom: 8 }}>☁️ Cloudinary</h2>
             <p style={{ fontSize: '0.82rem', color: 'var(--text-2)', marginBottom: 20 }}>
-              Configure image uploads. API secrets are stored server-side and never sent back to this page.
-              {cloudinarySecretConfigured ? ' An API secret is configured.' : ' No API secret is configured yet.'}
+              Configure image uploads with separate credentials here, or use CLOUDINARY_URL in the server .env instead. These server-side credentials are never sent back to this page.
+              {cloudinarySecretConfigured ? ' Credentials appear to be configured.' : ' No credentials detected yet.'}
             </p>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 16 }}>
               {[
@@ -180,6 +199,16 @@ export default function AdminSeoPage() {
                 />
               </div>
             </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 16, flexWrap: 'wrap' }}>
+              <button type="button" className="btn btn-outline" onClick={testCloudinary} disabled={testingCloudinary || saving}>
+                {testingCloudinary ? 'Testing connection...' : 'Test Cloudinary connection'}
+              </button>
+              <span style={{ fontSize: '0.8rem', color: 'var(--text-2)' }}>
+                Save settings first to test credentials entered above. Server .env credentials can be tested immediately.
+              </span>
+            </div>
+            {cloudinaryTestResult && <p role="status" style={{ color: '#15803D', marginTop: 10, fontSize: '0.85rem' }}>{cloudinaryTestResult}</p>}
+            {cloudinaryTestError && <p role="alert" style={{ color: '#B91C1C', marginTop: 10, fontSize: '0.85rem' }}>{cloudinaryTestError}</p>}
           </div>
 
           {/* Social */}
