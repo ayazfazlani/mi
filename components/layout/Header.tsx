@@ -50,7 +50,6 @@ export function Header() {
               <div>
                 <span className={styles.logoText}>THE</span>
                 <span className={styles.logoSub}>MOBILE</span>
-                <span className={styles.logoDomain}>THEMOBILE.SBS</span>
               </div>
             </Link>
 

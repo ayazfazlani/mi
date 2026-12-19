@@ -56,16 +56,6 @@
   display: block;
   margin-top: -2px;
 }
-.logoDomain {
-  color: var(--text-3);
-  display: block;
-  font-size: 0.42rem;
-  font-weight: 700;
-  letter-spacing: 0.7px;
-  line-height: 1;
-  margin-top: 2px;
-}
-
 /* Hamburger */
 .hamburger {
   display: flex;
