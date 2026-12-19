@@ -6,6 +6,7 @@ const NAV = [
   { href: '/admin/dashboard', icon: '📊', label: 'Dashboard' },
   { section: 'CONTENT' },
   { href: '/admin/mobiles', icon: '📱', label: 'Mobiles' },
+  { href: '/admin/mobiles/import', icon: '📥', label: 'Bulk Import' },
   { href: '/admin/brands', icon: '🏷️', label: 'Brands' },
   { href: '/admin/categories', icon: '📂', label: 'Categories' },
   { href: '/admin/blog', icon: '📝', label: 'Blog Posts' },
@@ -34,7 +35,10 @@ export function AdminSidebar() {
           if ('section' in item) {
             return <p key={i} className="admin-nav-section">{item.section}</p>;
           }
-          const isActive = path === item.href || (item.href !== '/admin/dashboard' && path.startsWith(item.href));
+          const isActive = path === item.href
+            || (item.href !== '/admin/dashboard'
+              && path.startsWith(`${item.href}/`)
+              && !(item.href === '/admin/mobiles' && path.startsWith('/admin/mobiles/import')));
           return (
             <Link
               key={item.href}

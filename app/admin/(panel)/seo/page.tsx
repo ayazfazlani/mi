@@ -2,7 +2,7 @@
 import { useState, useEffect } from 'react';
 
 const SEO_FIELDS = [
-  { key: 'site_name', label: 'Site Name', placeholder: 'MobiStore Pakistan', desc: 'Shown in browser tab, OG tags, and schema' },
+  { key: 'site_name', label: 'Site Name', placeholder: 'The Mobile Pakistan', desc: 'Shown in browser tab, OG tags, and schema' },
   { key: 'home_description', label: 'Homepage Meta Description', placeholder: 'Find the latest mobile phones...', desc: 'Shown on Google search results', textarea: true },
   { key: 'whatsapp_number', label: 'WhatsApp Number', placeholder: '+923001234567', desc: 'Used for WhatsApp chat button (include +92 country code)' },
   { key: 'ga_id', label: 'Google Analytics ID', placeholder: 'G-XXXXXXXXXX', desc: 'Add your GA4 Measurement ID' },

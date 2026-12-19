@@ -27,17 +27,18 @@
   flex-shrink: 0;
 }
 .logoIcon {
-  width: 28px;
-  height: 28px;
+  width: 32px;
+  height: 32px;
   background: var(--primary);
   color: white;
   font-weight: 900;
-  font-size: 1rem;
+  font-size: 0.68rem;
   border-radius: 6px;
   display: flex;
   align-items: center;
   justify-content: center;
   margin-right: 2px;
+  letter-spacing: -0.5px;
 }
 .logoText {
   color: var(--text);
@@ -48,12 +49,21 @@
 }
 .logoSub {
   color: var(--primary);
-  font-size: 0.55rem;
-  font-weight: 700;
+  font-size: 0.62rem;
+  font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.5px;
   display: block;
   margin-top: -2px;
+}
+.logoDomain {
+  color: var(--text-3);
+  display: block;
+  font-size: 0.42rem;
+  font-weight: 700;
+  letter-spacing: 0.7px;
+  line-height: 1;
+  margin-top: 2px;
 }
 
 /* Hamburger */

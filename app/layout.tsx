@@ -9,7 +9,7 @@ import { Providers } from './providers';
 import { prisma } from '@/lib/prisma';
 
 export async function generateMetadata(): Promise<Metadata> {
-  let siteName = 'What Mobile Pakistan';
+  let siteName = 'The Mobile Pakistan';
   let siteDesc = 'Browse latest mobile phones with prices, specs & reviews in Pakistan';
   let googleVerification = '';
   try {
@@ -43,7 +43,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  let siteName = 'What Mobile';
+  let siteName = 'The Mobile';
   let schemaSettings: Record<string, string> = {};
   try {
     const settings = await prisma.seoSetting.findMany({

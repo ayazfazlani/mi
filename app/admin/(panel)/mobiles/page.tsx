@@ -59,9 +59,14 @@ export default function AdminMobilesPage() {
             {total} phone{total !== 1 ? 's' : ''} in database
           </p>
         </div>
-        <Link href="/admin/mobiles/new" className="btn btn-primary">
-          + Add New Phone
-        </Link>
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+          <Link href="/admin/mobiles/import" className="btn btn-outline">
+            Import from Excel
+          </Link>
+          <Link href="/admin/mobiles/new" className="btn btn-primary">
+            + Add New Phone
+          </Link>
+        </div>
       </div>
 
       {/* Search */}
