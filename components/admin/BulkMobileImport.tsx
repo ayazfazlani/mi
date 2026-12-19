@@ -117,7 +117,7 @@ const suggestedSpecifications = [
 
 const instructions = [
   ['THE MOBILE | BULK MOBILE IMPORT', 'Instructions'],
-  ['1. Download', 'Download this workbook and keep all five sheets and their header rows.'],
+  ['1. Download', 'The workbook opens on the Mobiles data-entry sheet. Keep all five sheets and their header rows.'],
   ['2. Select a brand', 'In Admin > Mobiles > Bulk Import, choose the brand before uploading. Every imported row is assigned to that selected brand. The workbook intentionally has no Brand column, so a row cannot accidentally create or select a different brand.'],
   ['3. Fill in Mobiles', 'Add one mobile per row on the Mobiles sheet. Phone Name and Price in PKR are required. Do not rename or delete the column headers.'],
   ['4. Add detailed specs', 'On Specifications, add one specification per row. Phone Name must match a name on Mobiles; Section groups the rows (for example “Camera Details”), Specification is the label (for example “Optical Zoom”), and Value is its value (for example “2x”).'],
@@ -412,12 +412,12 @@ function worksheetXml(rows: string[][], widths: number[]): string {
 
 export function createTemplateWorkbookBytes(): Uint8Array {
   const sheets = [
-    { name: 'Instructions', rows: instructions, widths: [30, 110] },
     {
       name: 'Mobiles',
       rows: [MOBILE_IMPORT_COLUMNS.map((column) => column.header)],
       widths: MOBILE_IMPORT_COLUMNS.map(({ key }) => ['description', 'imageUrls', 'categorySlugs', 'metaDesc'].includes(key) ? 42 : 24),
     },
+    { name: 'Instructions', rows: instructions, widths: [30, 110] },
     { name: 'Specifications', rows: [SPEC_HEADERS], widths: [36, 30, 34, 60] },
     { name: 'Field Guide', rows: [['Field', 'What to enter', 'Example'], ...fieldGuidance], widths: [38, 100, 60] },
     { name: 'Suggested Specs', rows: [['Section', 'Suggested specification', 'Example value'], ...suggestedSpecifications], widths: [32, 38, 60] },
@@ -451,7 +451,7 @@ export function createTemplateWorkbookBytes(): Uint8Array {
 </Relationships>`),
     'xl/workbook.xml': strToU8(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="${RELATIONSHIPS_NS}">
-  <bookViews><workbookView/></bookViews><sheets>${workbookSheets}</sheets>
+  <bookViews><workbookView activeTab="0" firstSheet="0"/></bookViews><sheets>${workbookSheets}</sheets>
 </workbook>`),
     'xl/_rels/workbook.xml.rels': strToU8(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
