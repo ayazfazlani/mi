@@ -481,3 +481,48 @@
   color: var(--text-3);
   flex-shrink: 0;
 }
+
+@media (max-width: 767px) {
+  .header {
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(12px);
+  }
+
+  .inner {
+    gap: 8px;
+  }
+
+  .hamburger,
+  .iconBtn {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+  }
+
+  .hamburger {
+    align-items: center;
+    justify-content: center;
+  }
+
+  .hamburger span {
+    height: 2px;
+  }
+
+  .logo {
+    gap: 4px;
+  }
+
+  .logoIcon {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+  }
+
+  .iconBtn {
+    background: var(--surface-2);
+  }
+
+  .mobileSearchInput {
+    width: min(180px, 40vw);
+  }
+}
