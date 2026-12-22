@@ -68,12 +68,18 @@ export default async function MobileDetailPage({ params }: Props) {
     ? mobile.reviews.reduce((s, r) => s + r.rating, 0) / mobile.reviews.length
     : null;
 
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.themobile.sbs';
+  const productImages = [
+    mobile.ogImage,
+    ...mobile.images.map((image) => image.url),
+  ].filter((url): url is string => Boolean(url && !url.startsWith('data:')));
+
   const productSchema = {
     '@context': 'https://schema.org',
     '@type': 'Product',
     name: mobile.name,
     description: mobile.description || `${mobile.name} mobile phone price in Pakistan`,
-    image: mobile.images.map(i => i.url),
+    ...(productImages.length > 0 ? { image: productImages } : {}),
     brand: { '@type': 'Brand', name: mobile.brand.name },
     sku: mobile.id,
     offers: {
@@ -81,7 +87,7 @@ export default async function MobileDetailPage({ params }: Props) {
       priceCurrency: 'PKR',
       price: mobile.price,
       availability: mobile.inStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
-      url: `${process.env.NEXT_PUBLIC_SITE_URL}/mobile/${mobile.slug}`,
+      url: new URL(`/mobile/${mobile.slug}`, siteUrl).toString(),
     },
     ...(avgRating && {
       aggregateRating: {
@@ -125,8 +131,8 @@ export default async function MobileDetailPage({ params }: Props) {
         '@context': 'https://schema.org',
         '@type': 'BreadcrumbList',
         itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'Home', item: process.env.NEXT_PUBLIC_SITE_URL },
-          { '@type': 'ListItem', position: 2, name: 'New Mobile', item: `${process.env.NEXT_PUBLIC_SITE_URL}/shop` },
+          { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', siteUrl).toString() },
+          { '@type': 'ListItem', position: 2, name: 'New Mobile', item: new URL('/shop', siteUrl).toString() },
           { '@type': 'ListItem', position: 3, name: mobile.name },
         ],
       }) }} />
