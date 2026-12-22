@@ -56,7 +56,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     console.error('Unable to load site schema settings:', error);
   }
 
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.themobile.sbs';
+  const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://www.themobile.sbs').replace(/\/+$/, '');
   const organizationSchema = {
     '@context': 'https://schema.org',
     '@graph': [
